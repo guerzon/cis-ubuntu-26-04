@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: MIT
+---
+- name: Verify
+  hosts: all
+  tasks:
+    - name: Confirm target is Ubuntu 26.04
+      ansible.builtin.assert:
+        that: ansible_facts['distribution_version'] == '26.04'

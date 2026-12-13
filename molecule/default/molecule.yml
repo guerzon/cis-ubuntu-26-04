@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: MIT
+---
+dependency:
+  name: galaxy
+  options:
+    requirements-file: requirements.yml
+
+driver:
+  name: default
+
+platforms:
+  - name: molecule-cis-ubuntu-2604
+    image: images:ubuntu/26.04

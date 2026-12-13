@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: MIT
+export PATH := $(CURDIR)/.venv/bin:$(PATH)
+export ANSIBLE_COLLECTIONS_PATH := $(CURDIR)/.ansible/collections
+
+.PHONY: deps lint test converge verify destroy
+
+.venv/bin/activate: requirements.lock.txt
+	python3 -m venv .venv
+	pip install -r requirements.lock.txt
+	@touch $@
+
+deps: .venv/bin/activate
+	ansible-galaxy collection install -r requirements.yml -p $(ANSIBLE_COLLECTIONS_PATH)
+
+lint: deps
+	yamllint --strict .
+	ansible-lint
+	zizmor --offline .
+
+test converge verify destroy: deps
+	molecule $@
