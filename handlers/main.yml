@@ -1,3 +1,5 @@
 # SPDX-License-Identifier: MIT
 ---
-# handlers file for cis_ubuntu_26_04
+- name: Reload systemd
+  ansible.builtin.systemd_service:
+    daemon_reload: true

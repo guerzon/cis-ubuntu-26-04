@@ -4,8 +4,23 @@
   hosts: localhost
   gather_facts: false
   tasks:
-    - name: Launch VM
-      ansible.builtin.command: incus launch {{ item.image }} {{ item.name }} --vm
+    - name: Create VM
+      ansible.builtin.command: incus init {{ item.image }} {{ item.name }} --vm
+      loop: "{{ molecule_yml.platforms }}"
+      changed_when: true
+
+    - name: Create data volume for separate partitions
+      ansible.builtin.command: incus storage volume create default {{ item.name }}-data --type=block size=4GiB
+      loop: "{{ molecule_yml.platforms }}"
+      changed_when: true
+
+    - name: Attach data volume
+      ansible.builtin.command: incus config device add {{ item.name }} data disk pool=default source={{ item.name }}-data
+      loop: "{{ molecule_yml.platforms }}"
+      changed_when: true
+
+    - name: Start VM
+      ansible.builtin.command: incus start {{ item.name }}
       loop: "{{ molecule_yml.platforms }}"
       changed_when: true
 

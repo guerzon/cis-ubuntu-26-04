@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: MIT
+---
+- name: Filesystem
+  ansible.builtin.import_tasks: filesystem.yml

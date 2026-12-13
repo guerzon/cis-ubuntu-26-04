@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: MIT
+---
+- name: Gather minimal facts
+  ansible.builtin.setup:
+    gather_subset: [min]
+  when: ansible_facts['distribution'] is undefined
+
+- name: Check the target is Ubuntu 26.04
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['distribution'] == 'Ubuntu'
+      - ansible_facts['distribution_version'] == '26.04'
+    fail_msg: This role supports Ubuntu 26.04 only.
+    quiet: true

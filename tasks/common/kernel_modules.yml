@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: MIT
+---
+- name: Deny loading of kernel modules {{ cis_modules }}
+  ansible.builtin.copy:
+    dest: /etc/modprobe.d/60-cis-{{ item }}.conf
+    content: |
+      install {{ item }} /bin/false
+      blacklist {{ item }}
+    owner: root
+    group: root
+    mode: "0644"
+  loop: "{{ cis_modules }}"
+
+- name: Unload kernel modules {{ cis_modules }}
+  community.general.modprobe:
+    name: "{{ item }}"
+    state: absent
+  loop: "{{ cis_modules }}"
+  # Built-in or in-use modules cannot be unloaded; the deny rule still applies at next boot.
+  failed_when: false

@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: MIT
+---
+- name: Read current mount of {{ cis_mount_path }}
+  ansible.builtin.command: findmnt --json --mountpoint {{ cis_mount_path }}
+  register: cis_mount_current
+  changed_when: false
+  failed_when: cis_mount_current.rc > 1
+  check_mode: false
+
+- name: Read fstab entry of {{ cis_mount_path }}
+  ansible.builtin.command: findmnt --json --fstab --output SOURCE,FSTYPE,OPTIONS,FREQ,PASSNO --mountpoint {{ cis_mount_path }}
+  register: cis_mount_fstab
+  changed_when: false
+  failed_when: cis_mount_fstab.rc > 1
+  check_mode: false
+
+- name: Set facts for {{ cis_mount_path }}
+  ansible.builtin.set_fact:
+    cis_mounted: "{{ cis_mount_current.rc == 0 }}"
+    cis_create: "{{ cis_mount_current.rc != 0 and cis_mount_tmpfs and cis_mount_partition }}"
+    cis_entry: "{{ (cis_mount_fstab.stdout | from_json).filesystems[0] if cis_mount_fstab.rc == 0 else {} }}"
+    cis_current_opts: "{{ ((cis_mount_current.stdout | from_json).filesystems[0].options if cis_mount_current.rc == 0 else '').split(',') }}"
+    cis_required: "{{ cis_mount_options | dict2items | selectattr('value') | map(attribute='key') | list }}"
+
+- name: Report missing separate partition {{ cis_mount_path }}
+  ansible.builtin.debug:
+    msg: "{{ cis_mount_path }} is not a separate partition. Create one manually; this role never repartitions."
+  when: cis_mount_partition and not cis_mounted and not cis_mount_tmpfs
+
+- name: Set mount options in fstab for {{ cis_mount_path }}
+  ansible.posix.mount:
+    path: "{{ cis_mount_path }}"
+    src: "{{ cis_entry.source | default('tmpfs') }}"
+    fstype: "{{ cis_entry.fstype | default('tmpfs') }}"
+    opts: "{{ ((cis_entry.options | default('defaults')).split(',') + cis_required) | unique | join(',') }}"
+    dump: "{{ cis_entry.freq | default(0) }}"
+    passno: "{{ cis_entry.passno | default(0) }}"
+    state: "{{ 'mounted' if cis_create else 'present' }}"
+  when: cis_create or (cis_mounted and cis_required | difference((cis_entry.options | default('')).split(',')) | length > 0)
+  notify: Reload systemd
+
+- name: Remount with fstab options {{ cis_mount_path }}
+  ansible.posix.mount:
+    path: "{{ cis_mount_path }}"
+    state: remounted
+  when: cis_mounted and cis_required | difference(cis_current_opts) | length > 0
