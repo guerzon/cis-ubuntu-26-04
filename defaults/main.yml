@@ -10,3 +10,59 @@ ubuntu2604cis_section4: true
 ubuntu2604cis_section5: true
 ubuntu2604cis_section6: true
 ubuntu2604cis_section7: true
+
+# 1.1.1 Filesystem kernel modules
+ubuntu2604cis_rule_1_1_1_1: true
+ubuntu2604cis_rule_1_1_1_2: true
+ubuntu2604cis_rule_1_1_1_3: true
+ubuntu2604cis_rule_1_1_1_4: true
+ubuntu2604cis_rule_1_1_1_5: true
+ubuntu2604cis_rule_1_1_1_6: "{{ ubuntu2604cis_level | int == 2 and ubuntu2604cis_disruptive }}"
+ubuntu2604cis_rule_1_1_1_7: "{{ ubuntu2604cis_level | int == 2 and ubuntu2604cis_disruptive }}"
+ubuntu2604cis_rule_1_1_1_8: "{{ ubuntu2604cis_level | int == 2 }}"
+ubuntu2604cis_rule_1_1_1_9: true
+ubuntu2604cis_rule_1_1_1_10: true
+ubuntu2604cis_rule_1_1_1_11: true
+
+# 1.1.2.1 /tmp partition
+ubuntu2604cis_rule_1_1_2_1_1: true
+ubuntu2604cis_rule_1_1_2_1_2: true
+ubuntu2604cis_rule_1_1_2_1_3: true
+ubuntu2604cis_rule_1_1_2_1_4: true
+
+# 1.1.2.2 /dev/shm partition
+ubuntu2604cis_rule_1_1_2_2_1: true
+ubuntu2604cis_rule_1_1_2_2_2: true
+ubuntu2604cis_rule_1_1_2_2_3: true
+ubuntu2604cis_rule_1_1_2_2_4: true
+
+# 1.1.2.3 /home partition
+ubuntu2604cis_rule_1_1_2_3_1: "{{ ubuntu2604cis_level | int == 2 }}"
+ubuntu2604cis_rule_1_1_2_3_2: true
+ubuntu2604cis_rule_1_1_2_3_3: true
+
+# 1.1.2.4 /var partition
+ubuntu2604cis_rule_1_1_2_4_1: "{{ ubuntu2604cis_level | int == 2 }}"
+ubuntu2604cis_rule_1_1_2_4_2: true
+ubuntu2604cis_rule_1_1_2_4_3: true
+
+# 1.1.2.5 /var/tmp partition
+ubuntu2604cis_rule_1_1_2_5_1: "{{ ubuntu2604cis_level | int == 2 }}"
+ubuntu2604cis_rule_1_1_2_5_2: true
+ubuntu2604cis_rule_1_1_2_5_3: true
+ubuntu2604cis_rule_1_1_2_5_4: true
+
+# 1.1.2.6 /var/log partition
+ubuntu2604cis_rule_1_1_2_6_1: "{{ ubuntu2604cis_level | int == 2 }}"
+ubuntu2604cis_rule_1_1_2_6_2: true
+ubuntu2604cis_rule_1_1_2_6_3: true
+ubuntu2604cis_rule_1_1_2_6_4: true
+
+# 1.1.2.7 /var/log/audit partition
+ubuntu2604cis_rule_1_1_2_7_1: "{{ ubuntu2604cis_level | int == 2 }}"
+ubuntu2604cis_rule_1_1_2_7_2: true
+ubuntu2604cis_rule_1_1_2_7_3: true
+ubuntu2604cis_rule_1_1_2_7_4: true
+
+# Extra filesystem modules to disable for 1.1.1.11, e.g. [gfs2, nilfs2]
+ubuntu2604cis_unused_fs_modules: []

@@ -3,3 +3,8 @@
 - name: Pre-flight checks
   ansible.builtin.import_tasks: preflight.yml
   tags: always
+
+- name: Section 1 | Initial Setup
+  ansible.builtin.import_tasks: section_1/main.yml
+  when: ubuntu2604cis_section1
+  tags: section1

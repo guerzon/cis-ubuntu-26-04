@@ -2,7 +2,58 @@
 ---
 - name: Verify
   hosts: all
+  vars:
+    denied_modules: [cramfs, freevxfs, hfs, hfsplus, jffs2, udf, firewire_core, usb_storage]
+    allowed_modules: [overlay]
+    hardened_mounts:
+      /tmp: [nodev, nosuid, noexec]
+      /dev/shm: [nodev, nosuid, noexec]
+      /home: [nodev, nosuid]
+      /var: [nodev, nosuid]
+      /var/tmp: [nodev, nosuid, noexec]
+      /var/log: [nodev, nosuid, noexec]
+      /var/log/audit: [nodev, nosuid, noexec]
   tasks:
     - name: Confirm target is Ubuntu 26.04
       ansible.builtin.assert:
         that: ansible_facts['distribution_version'] == '26.04'
+
+    - name: Read modprobe configuration
+      ansible.builtin.command: modprobe --showconfig
+      register: modprobe_config
+      changed_when: false
+
+    - name: Read loaded modules
+      ansible.builtin.command: cat /proc/modules
+      register: proc_modules
+      changed_when: false
+
+    - name: 1.1.1 | Check kernel modules are denied and not loaded
+      ansible.builtin.assert:
+        that:
+          - ('blacklist ' ~ item) in modprobe_config.stdout_lines
+          - ('install ' ~ item ~ ' /bin/false') in modprobe_config.stdout_lines
+          - item not in proc_modules.stdout_lines | map('split') | map('first')
+        quiet: true
+      loop: "{{ denied_modules }}"
+
+    - name: 1.1.1 | Check disruptive modules are left alone at non-disruptive level 2
+      ansible.builtin.assert:
+        that: ('blacklist ' ~ item) not in modprobe_config.stdout_lines
+        quiet: true
+      loop: "{{ allowed_modules }}"
+
+    - name: 1.1.2 | Read mount options of separate partitions
+      ansible.builtin.command: findmnt -no OPTIONS --mountpoint {{ item }}
+      loop: "{{ hardened_mounts.keys() | list }}"
+      register: mount_options
+      changed_when: false
+
+    - name: 1.1.2 | Check mount options are set
+      ansible.builtin.assert:
+        that: hardened_mounts[item.item] | difference(item.stdout.split(',')) | length == 0
+        fail_msg: "{{ item.item }} is mounted with {{ item.stdout }}"
+        quiet: true
+      loop: "{{ mount_options.results }}"
+      loop_control:
+        label: "{{ item.item }}"

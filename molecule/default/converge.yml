@@ -2,5 +2,7 @@
 ---
 - name: Converge
   hosts: all
+  vars:
+    ubuntu2604cis_level: 2
   roles:
     - guerzon.cis_ubuntu_26_04
