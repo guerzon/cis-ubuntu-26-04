@@ -2,5 +2,42 @@
 ---
 argument_specs:
   main:
-    short_description: Apply the CIS Benchmark to Ubuntu 26.04
-    options: {}
+    short_description: Apply the CIS Benchmark to Ubuntu 26.04 servers
+    options:
+      ubuntu2604cis_level:
+        description: CIS profile level. Level 2 includes all Level 1 controls.
+        type: int
+        choices: [1, 2]
+        default: 1
+      ubuntu2604cis_disruptive:
+        description: Apply controls that can lock users out or break services.
+        type: bool
+        default: false
+      ubuntu2604cis_section1:
+        description: Apply section 1, Initial Setup.
+        type: bool
+        default: true
+      ubuntu2604cis_section2:
+        description: Apply section 2, Services.
+        type: bool
+        default: true
+      ubuntu2604cis_section3:
+        description: Apply section 3, Network.
+        type: bool
+        default: true
+      ubuntu2604cis_section4:
+        description: Apply section 4, Host Based Firewall.
+        type: bool
+        default: true
+      ubuntu2604cis_section5:
+        description: Apply section 5, Access Control.
+        type: bool
+        default: true
+      ubuntu2604cis_section6:
+        description: Apply section 6, Logging and Auditing.
+        type: bool
+        default: true
+      ubuntu2604cis_section7:
+        description: Apply section 7, System Maintenance.
+        type: bool
+        default: true

@@ -1,3 +1,12 @@
 # SPDX-License-Identifier: MIT
 ---
-# defaults file for cis_ubuntu_26_04
+ubuntu2604cis_level: 1
+ubuntu2604cis_disruptive: false
+
+ubuntu2604cis_section1: true
+ubuntu2604cis_section2: true
+ubuntu2604cis_section3: true
+ubuntu2604cis_section4: true
+ubuntu2604cis_section5: true
+ubuntu2604cis_section6: true
+ubuntu2604cis_section7: true
